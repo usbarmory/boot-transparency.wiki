@@ -1,3 +1,7 @@
+Welcome to the boot-transparency wiki.
+
+# Documentation
+
 * [Design](https://github.com/usbarmory/boot-transparency/wiki/Design)
 * [API](https://github.com/usbarmory/boot-transparency/wiki/API)
 * [Policy Specifications](https://github.com/usbarmory/boot-transparency/wiki/Policy-Specifications)
