@@ -83,7 +83,9 @@ in JSON format:
                 "version": "v6.14.0-29-generic",
                 "architecture": "x64",
                 "tainted": false,
-                "license": ["GPL-2"],
+                "license": [
+                    "GPL-2"
+                ],
                 "metadata": "CONFIG_STACKPROTECTOR_STRONG=y"
             }
         },
