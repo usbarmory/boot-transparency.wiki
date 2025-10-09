@@ -54,12 +54,12 @@ type ArtifactRequirements struct {
     // define the artifact category (e.g. LinuxKernel, Initrd, Dtb, ...)
     Category uint `json:"category"`
 
-    // serialized JSON containing the list of properties that must
+    // JSON containing the list of properties that must
     // match the claims for an artifact of this category.
     // The set of properties that are supported depends by the artifact category.
     // The JSON format should reflect the underlying structure that is defined
     // in the artifact package for the given category.
-    Requirements string `json:"requirements"`
+    Requirements json.RawMessage `json:"requirements"`
 }
 ```
 
@@ -209,11 +209,11 @@ type Artifact struct {
     // type of artifact (e.g. 1: LinuxKernel, 2: Initrd, 3: Dtb, ...)
     Category uint `json:"category"`
 
-    // serialized JSON containing the claims for a given artifact
+    // JSON containing the claims for a given artifact
     // The set of claims that are supported depends by the artifact category,
     // the JSON format must reflect the underlying structure that is defined
     // in the artifact package for the given category.
-    Claims string `json:"claims"`
+    Claims json.RawMessage `json:"claims"`
 }
 ```
 

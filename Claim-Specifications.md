@@ -36,7 +36,7 @@ monitors of the logs, as it is expected in a typical transparency ecosystem
 * other OS vendors
 * AV/analysis companies/organisations with large security teams
 * independent security researchers
-* large organisations who already regularly look at software components for their fleet governments 
+* large organisations who already regularly look at software components for their fleet governments
 * governments
 
 **Arbiters**: there's no official body, but invalidated claims would affect
@@ -75,13 +75,26 @@ in JSON format:
     "description": "Linux bundle",
     "version": "v1",
     "artifacts": [
-        { 
+        {
             "category": 1,
-            "claims": "{\"file_name\":\"vmlinuz-6.14.0-29-generic\",\"hash\":\"8ba6bc3d9ccfe9c17ad7482d6c0160150c7d1da4b4a4f464744ce069291d6174ea9949574002f022e18585df04f57c192431794f36f40659930bd5c0b470eb59\",\"version\":\"v6.14.0-29-generic\",\"architecture\":\"x64\",\"tainted\":false,\"license\":[\"GPL-2\"],\"metadata\":\"CONFIG_STACKPROTECTOR_STRONG=y\"}"
+            "claims": {
+                "file_name": "vmlinuz-6.14.0-29-generic",
+                "hash": "8ba6bc3d9ccfe9c17ad7482d6c0160150c7d1da4b4a4f464744ce069291d6174ea9949574002f022e18585df04f57c192431794f36f40659930bd5c0b470eb59",
+                "version": "v6.14.0-29-generic",
+                "architecture": "x64",
+                "tainted": false,
+                "license": ["GPL-2"],
+                "metadata": "CONFIG_STACKPROTECTOR_STRONG=y"
+            }
         },
         {
             "category": 2,
-            "claims": "{\file_name\":\"initrd.img-6.14.0-29-generic\",\"hash\":\"9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c\",\"architecture\":\"x64\",\"tainted\":false}"
+            "claims": {
+                "file_name": "initrd.img-6.14.0-29-generic",
+                "hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c",
+                "architecture": "x64",
+                "tainted": false
+            }
         }
     ],
     "signatures": [

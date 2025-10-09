@@ -7,12 +7,20 @@ a Linux OS:
         {
             "category": 1,
             "_comment": "0x0001 -> LinuxKernel",
-            "requirements": "{\"min_version\":\"v6.14.0-29\",\"tainted\":false,\"metadata_include\":[\"CONFIG_STACKPROTECTOR_STRONG=y\"]}"
+            "requirements": {
+                "min_version": "v6.14.0-29",
+                "tainted": false,
+                "metadata_include": [
+                    "CONFIG_STACKPROTECTOR_STRONG=y"
+                ]
+            }
         },
         {
             "category": 2,
             "_comment": "0x0002 -> Initrd",
-            "requirements": "{\"tainted\":false}"
+            "requirements": {
+                "tainted": false
+            }
         }
     ],
     "signatures": {
@@ -75,7 +83,10 @@ signers to satisfy the required quorum (e.g. 2):
         {
             "category": 2,
             "_comment": "0x0002 -> Initrd",
-            "requirements": "{\"file_name\":\"fallback-initrd.img-6.14.0-29-generic\",\"hash\":\"9f5d...b66c\"}"
+            "requirements": {
+                "file_name": "fallback-initrd.img-6.14.0-29-generic",
+                "hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c"
+            }
         }
     ],
     "signatures": {
