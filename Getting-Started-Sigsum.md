@@ -47,40 +47,33 @@ the `bt-statement` `parse` command:
 ```
 $ ./cmd/bt-statement/bt-statement parse --statement=./example/statement.json
 {
-    "Description": "Linux bundle",
-    "Version": "v1",
-    "Artifacts": [
-        { 
-            "Category": 1,
-            "Version": "v6.14.0-29-generic",
-            "FileName": "vmlinuz-6.14.0-29-generic",
-            "Hash": "8ba6bc3d9ccfe9c17ad7482d6c0160150c7d1da4b4a4f464744ce069291d6174ea9949574002f022e18585df04f57c192431794f36f40659930bd5c0b470eb59",
-            "Architecture": "x64",
-            "Tainted": false,
-            "OpenSource": true,
-            "BuildTimestamp": "2025-10-12T23:20:50.52Z",
-            "BuildArgs": "build args example kernel",
-            "SourceURLs": [
-                "http://source-code-url-1.com",
-                "http://source-code-url-2.com"
-            ]
-        },
-        {
-            "Category": 2,
-            "Version": "",
-            "FileName": "initrd.img-6.14.0-29-generic",
-            "Hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c",
-            "Architecture": "x64",
-            "Tainted": false,
-            "OpenSource": true,
-            "BuildTimestamp": "2025-10-12T23:20:50.52Z",
-            "BuildArgs": "/usr/bin/dracut --kver 6.14.0-29-generic",
-            "SourceURLs": [
-                "http://source-code-url-1.com"
-            ]
-        }
-    ],
-    "Signatures": null
+	"description": "Linux bundle",
+	"version": "v1",
+	"artifacts": [
+		{
+			"category": 1,
+			"claims": {
+				"file_name": "vmlinuz-6.14.0-29-generic",
+				"hash": "8ba6bc3d9ccfe9c17ad7482d6c0160150c7d1da4b4a4f464744ce069291d6174ea9949574002f022e18585df04f57c192431794f36f40659930bd5c0b470eb59",
+				"version": "v6.14.0-29-generic",
+				"architecture": "x64",
+				"tainted": false,
+				"license": [
+					"GPL-2"
+				],
+				"metadata": "CONFIG_STACKPROTECTOR_STRONG=y"
+			}
+		},
+		{
+			"category": 2,
+			"claims": {
+				"file_name": "initrd.img-6.14.0-29-generic",
+				"hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c",
+				"architecture": "x64",
+				"tainted": false
+			}
+		}
+	]
 }
 ```
 
@@ -92,7 +85,7 @@ $ ./cmd/bt-statement/bt-statement sign --statement=./example/statement.json --si
 $ ./cmd/bt-statement/bt-statement sign --statement=./example/signed-statement.json --signed-statement=./example/signed-statement.json --private-key=./example/keys/key-2
 ```
 
-The validity of the signatures can be verified using:
+The signatures can be verified using:
 
 ```
 $ ./cmd/bt-statement/bt-statement verify --signed-statement=./example/signed-statement.json --public-key=./example/keys/key-1.pub
@@ -101,9 +94,9 @@ $ ./cmd/bt-statement/bt-statement verify --signed-statement=./example/signed-sta
 signature is valid
 ```
 
-It could be useful to check if the signed statement is matching, or not, a given
-test policy. This check can be done before submitting the statement to the public
-log, as illustrated in [Boot bundle policy verification](#boot-bundle-policy-verification).
+Before proceeding and submitting the statement to the public log, it could be useful to
+check if the signed statement is matching, or not, a given test policy. This check can
+be done as illustrated in [Boot bundle policy verification](#boot-bundle-policy-verification).
 
 Submit a statement
 ------------------
@@ -157,7 +150,7 @@ boot bundle, will pass the verification:
 $ ./sigsum-verify -k ../sigsum-key/submit-key.pub -p ~/.config/sigsum/trust_policy ./boot-transparency/example/signed-statement.json.proof < ./boot-transparency/example/signed-statement.json
 
 $ echo $?
-0 
+0
 ```
 
 In this example the `signed-statement.json.proof` contains the transparency proof
@@ -175,51 +168,49 @@ with a given `boot-transparency` policy.
 The tool can be used to verify the policy format via the `parse` command:
 
 ```
-$ ./cmd/bt-policy/bt-policy parse --policy-file=./example/policy.json 
-{
-	"ArtifactRules": [
-		{
-			"Category": 1,
-			"MinVersion": "v6.16",
-			"MaxVersion": "",
-			"Architecture": "x64",
-			"Tainted": false,
-			"OpenSource": true,
-			"MinBuildTimestap": "",
-			"BuildArgs": "",
-			"SourceURL": ""
-		},
-		{
-			"Category": 2,
-			"MinVersion": "",
-			"MaxVersion": "",
-			"Architecture": "x64",
-			"Tainted": false,
-			"OpenSource": true,
-			"MinBuildTimestap": "",
-			"BuildArgs": "/usr/bin/dracut --kver 6.14.0-29-generic",
-			"SourceURL": ""
-		}
-	],
-	"SigningQuorum": {
-		"Signers": [
+$ ./cmd/bt-policy/bt-policy parse --policy-file=./example/policy.json
+[
+	{
+		"artifacts": [
 			{
-				"Name": "Linux signatory A",
-				"PubKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP5rbNcIOcwqBHzLOhJEfdKFHa+pIs10idfTm8c+HDnK"
+				"category": 1,
+				"requirements": {
+					"min_version": "v6.14.0-29",
+					"tainted": false,
+					"architecture": "x64",
+					"license": [
+						"GPL"
+					]
+				}
 			},
 			{
-				"Name": "Linux signatory B",
-				"PubKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL0zV5fSWzzXa4R7Kpk6RAXkvWsJGpvkQ+9/xxpHC49J"
+				"category": 2,
+				"requirements": {
+					"architecture": "x64",
+					"tainted": false
+				}
 			}
 		],
-		"MinSignatures": 2
+		"signatures": {
+			"signers": [
+				{
+					"name": "signatory I",
+					"pub_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP5rbNcIOcwqBHzLOhJEfdKFHa+pIs10idfTm8c+HDnK"
+				},
+				{
+					"name": "signatory II",
+					"pub_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL0zV5fSWzzXa4R7Kpk6RAXkvWsJGpvkQ+9/xxpHC49J"
+				}
+			],
+			"quorum": 2
+		}
 	}
-}
+]
 ```
 
 The check of the matching of the logged statement with the policy can be performed as follow:
 
 ```
-$ ./cmd/bt-policy/bt-policy check --policy-file=./example/policy.json --signed-statement=./example/signed-statement.json 
+$ ./cmd/bt-policy/bt-policy check --policy-file=./example/policy.json --signed-statement=./example/signed-statement.json
 signed statement is matching the policy
 ```

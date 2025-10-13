@@ -129,4 +129,63 @@ quorum X-and-Y
 Tessera
 -------
 
-TODO
+Witness policy configuration in Tessera is performed by instantiating a new
+`WitnessGroup` directly from the policy file that should follow the Sigsum
+policy format.
+
+The witness group can verify if a given checkpoint satisfy the signing
+requirements for the given witness policy (see `Satisfied` function defined
+for the `WitnessGroup`).
+
+The inclusion verification function in Tessera (i.e. `proof.VerifyInclusion`)
+requires the following inputs:
+
+- root hash and tree size
+- leaf hash and index
+- inclusion proof
+
+```go
+// Simplified version of the Tessera inclusionProbe structure
+type Probe struct {
+        // Log origin is needed to probe the correct log where
+        // the leaf has been logged to
+        Origin string `json:"origin"`
+        // Leaf index
+        LeafIdx uint64 `json:"leafIdx"`
+        // Tree size
+        TreeSize uint64 `json:"treeSize"`
+        // Root hash
+        Root []byte `json:"root"`
+        // the LeafHash is not present as it is computed hashing
+        // the ProofBundle.Statement.
+        // LeafHash []byte   `json:"leafHash"`
+        // Log public key is needed to verify that the proof is
+        // signed with a trusted log key
+        LogPublicKey string `json:"log_public_key"`
+}
+```
+
+When Tessera engine is selected, the verification logic implemented by `boot-transparency`
+can be summarized as follows:
+
+0. instantiate a new witness group from a given witness policy
+1. retrieve the checkpoint from the proof bundle, or by fetching
+   the latest one from the public log
+2. verify that signatures appended to the checkpoint are satisfying the
+   witness policy requirements
+3. retrieve the proof of inclusion from the proof bundle, or by fetching
+   it from the public log given the root hash and tree size specified in
+   the latest checkpoint
+4. verify the proof of inclusion.
+
+To assemble the inclusion proof, when the transparency engine is configured in
+` on-line` mode, `boot-transparency` leverages on the following Tessera functions:
+
+1. `FetchCheckpoint` downloads the latest checkpoint for a given `origin`
+2. `NewProofBuilder` creates the new `ProofBuilder` object for a given checkpoint (i.e. tree size).
+3. the `ProofBuilder.InclusionProof` function is used to build the inclusion proof
+   given the tree size passed in step 2. and the leaf index passed as input to the function.
+   This function would return `Proof [][]byte`.
+
+NOTE: The leaf index should be saved at the time of leaf submission to the log.
+A similar process is illustrated in `tessera/integration/integration_test.go`
