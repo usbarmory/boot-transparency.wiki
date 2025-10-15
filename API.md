@@ -13,7 +13,7 @@
 
 
 <a name="Check"></a>
-## func Check
+## func [Check](<https://github.com/usbarmory/boot-transparency/blob/main/policy/policy.go#L107>)
 
 ```go
 func Check(p *[]PolicyEntry, s *statement.Statement) (err error)
@@ -32,7 +32,7 @@ Return error if:
 - the requirement parsing fails
 
 <a name="Parse"></a>
-## func Parse
+## func [Parse](<https://github.com/usbarmory/boot-transparency/blob/main/policy/policy.go#L65>)
 
 ```go
 func Parse(jsonPolicy []byte) (policy *[]PolicyEntry, err error)
@@ -45,7 +45,7 @@ Return error if:
 - the parsing fails
 
 <a name="ArtifactRequirements"></a>
-## type ArtifactRequirements
+## type [ArtifactRequirements](<https://github.com/usbarmory/boot-transparency/blob/main/policy/policy.go#L40-L50>)
 
 Define the required set of properties to authorize an artifact from a given category.
 
@@ -64,7 +64,7 @@ type ArtifactRequirements struct {
 ```
 
 <a name="PolicyEntry"></a>
-## type PolicyEntry
+## type [PolicyEntry](<https://github.com/usbarmory/boot-transparency/blob/main/policy/policy.go#L53-L59>)
 
 Define the policy entry as a set of requirements to authorize a given bundle of artifacts.
 
@@ -79,7 +79,7 @@ type PolicyEntry struct {
 ```
 
 <a name="Signer"></a>
-## type Signer
+## type [Signer](<https://github.com/usbarmory/boot-transparency/blob/main/policy/policy.go#L22-L28>)
 
 Define a trusted signer
 
@@ -94,7 +94,7 @@ type Signer struct {
 ```
 
 <a name="SigningRequirement"></a>
-## type SigningRequirement
+## type [SigningRequirement](<https://github.com/usbarmory/boot-transparency/blob/main/policy/policy.go#L31-L37>)
 
 Define a signing quorum that must be satisfied to authorize the bundle
 
@@ -112,46 +112,52 @@ type SigningRequirement struct {
 
 ## Index
 
+- [Constants](<#constants>)
+- [func Add\(e Engine, t uint\)](<#Add>)
+- [type Engine](<#Engine>)
+  - [func GetEngine\(t uint\) \(Engine, error\)](<#GetEngine>)
 - [type ProofBundle](<#ProofBundle>)
-- [type TransparencyEngine](<#TransparencyEngine>)
 
 
-<a name="ProofBundle"></a>
-## type ProofBundle
+## Constants
 
-Define ProofBundle which contains the statement \(i.e. logged claims\), the log submitter signature, and the transparency proof
+<a name="Sigsum"></a>Supported transparency engines
 
 ```go
-type ProofBundle struct {
-    // serialized JSON of Statement struct
-    Statement []byte
-
-    // submitter signature of logged Statement
-    // its format depends by the chosen engine
-    Signature string
-
-    // serialized transparency proof.
-    // The actual content, and its format, depends by the chosen engine
-    Proof []byte
-}
+const (
+    Sigsum uint = iota + 0x0001
+    Tessera
+)
 ```
 
-<a name="TransparencyEngine"></a>
-## type TransparencyEngine
+<a name="Add"></a>
+## func [Add](<https://github.com/usbarmory/boot-transparency/blob/main/transparency/transparency.go#L110>)
+
+```go
+func Add(e Engine, t uint)
+```
+
+Register a transparency engine
+
+<a name="Engine"></a>
+## type [Engine](<https://github.com/usbarmory/boot-transparency/blob/main/transparency/transparency.go#L47-L104>)
 
 Define high\-level interface for transparency layer.
 
 This interface abstracts the functionalities implemented by the underlying transparency engine.
 
 ```go
-type TransparencyEngine interface {
+type Engine interface {
     // Request to the public log the information required to assemble a
     // proof bundle.
     // The public log is identified via its origin while the information
-    // from ProofBundle.Statement allow to assemble the request for the log leaf.
-    // This function does not require any previous log status (i.e. checkpoint).
+    // from ProofBundle allow to assemble the request for the log leaf.
+    // The function expects as input a ProofBundle as returned by ProofParse().
+    // The function does not require any previous log status (i.e. checkpoint).
     // The latest signed tree-head is fetched from the log along with the leaf
     // inclusion proof.
+    // The inclusion proof is returned as []byte where its actual
+    // content depends by the chosen transparency engine.
     //
     // Return error if:
     //   - the transparency engine is configured off-line
@@ -159,7 +165,7 @@ type TransparencyEngine interface {
     //   - the submitter key is not configured
     //   - the statement leaf is not present in the log
     //   - any other error is returned by the public log
-    GetProof(origin string, p *ProofBundle) error
+    GetProof(proofBundle interface{}) ([]byte, error)
 
     // Parse the witness policy according with the format expected by the
     // chosen transparency engine.
@@ -167,11 +173,11 @@ type TransparencyEngine interface {
     //   - the parsing of the policy fails
     ParseWitnessPolicy(wp []byte) (interface{}, error)
 
-    // Set log, submitter and cosigner keys that will be used by the transparency
+    // Set log and submitter keys that will be used by the transparency
     // engine to fetch, or verify, the proof.
     // Return error if:
     //    - the parsing of the public keys fails
-    SetKey(logKey []string, submitKey []string, witnessKey []string) error
+    SetKey(logKey []string, submitKey []string) error
 
     // Set the witness policy for the transparency engine.
     // The function expects in input a policy as returned by ParseWitnessPolicy()
@@ -179,13 +185,58 @@ type TransparencyEngine interface {
     //   - the parsing of the policy fails
     SetWitnessPolicy(wp interface{}) error
 
-    // Verify the proof of the log.
+    // Reset the witness policy for the transparency engine.
+    ResetWitnessPolicy()
+
+    // Verify the proof of the log, expects an input proof bundle
+    // as returned by ParseProof().
     // Return error if:
     //    - the proof verification fails
     //    - the parsing of the proof bundle fails
     //    - public keys for log, submitter or cosigners are not set
     //    - the witness signing quorum is not reached
-    VerifyProof(p *ProofBundle) error
+    VerifyProof(proofBundle interface{}) error
+
+    // Parse the probing data, and the inclusion proof (if present)
+    // of a given proof bundle in JSON format, return the proof bundle
+    // as expected by the given transparency engine.
+    // The function also return, as second value, a JSON marshal
+    // version of the parsed proof bundle.
+    // Return error if the parsing fails.
+    ParseProof(jsonProofBundle []byte) (interface{}, []byte, error)
+}
+```
+
+<a name="GetEngine"></a>
+### func [GetEngine](<https://github.com/usbarmory/boot-transparency/blob/main/transparency/transparency.go#L115>)
+
+```go
+func GetEngine(t uint) (Engine, error)
+```
+
+Return the registered transparency engine, if present
+
+<a name="ProofBundle"></a>
+## type [ProofBundle](<https://github.com/usbarmory/boot-transparency/blob/main/transparency/transparency.go#L26-L41>)
+
+Define the transparency proof bundle which includes: \- the bundle format \(i.e. sigsum, tessera\) \- the logged statement \(i.e. claims\) \- the probing data to request the inclusion proof to the log \- the inclusion proof
+
+```go
+type ProofBundle struct {
+    // specify which transparency engine should be used to
+    // verify this proof (i.e. Sigsum, Tessera)
+    Format uint `json:"format"`
+
+    // serialized JSON of Statement struct
+    Statement []byte `json:"statement"`
+
+    // serialized inclusion proof probing data,
+    // its format depends by the chosen transparency engine
+    Probe json.RawMessage `json:"probe,omitempty"`
+
+    // inclusion proof, its format depends by the chosen
+    // transparency engine
+    Proof json.RawMessage `json:"proof,omitempty"`
 }
 ```
 
@@ -200,7 +251,7 @@ type TransparencyEngine interface {
 
 
 <a name="Artifact"></a>
-## type Artifact
+## type [Artifact](<https://github.com/usbarmory/boot-transparency/blob/main/statement/statement.go#L27-L36>)
 
 Define Artifact structure as a container for claims for a given artifact
 
@@ -218,7 +269,7 @@ type Artifact struct {
 ```
 
 <a name="Signature"></a>
-## type Signature
+## type [Signature](<https://github.com/usbarmory/boot-transparency/blob/main/statement/statement.go#L18-L24>)
 
 Signature including the signer's public key to ease the verifier while checking its validity
 
@@ -233,7 +284,7 @@ type Signature struct {
 ```
 
 <a name="Statement"></a>
-## type Statement
+## type [Statement](<https://github.com/usbarmory/boot-transparency/blob/main/statement/statement.go#L39-L51>)
 
 Define the statement that will be logged when releasing a new bundle of artifacts
 
@@ -254,7 +305,7 @@ type Statement struct {
 ```
 
 <a name="Parse"></a>
-### func Parse
+### func [Parse](<https://github.com/usbarmory/boot-transparency/blob/main/statement/statement.go#L54>)
 
 ```go
 func Parse(jsonStatement []byte) (s *Statement, err error)
@@ -270,6 +321,7 @@ Parse the logged statement which is included as serialized JSON in the proof bun
 - [func Add\(h Handler, c uint\)](<#Add>)
 - [func CheckArrayInclusion\(require \[\]string, claim \[\]string\) \(err error\)](<#CheckArrayInclusion>)
 - [func CheckElementInclusion\(slice \[\]string, element string\) bool](<#CheckElementInclusion>)
+- [func CheckHash\(requireHash string, claimHash string\) \(err error\)](<#CheckHash>)
 - [func CheckMaxVersion\(requireVersion string, claimVersion string\) \(err error\)](<#CheckMaxVersion>)
 - [func CheckMinTimestamp\(requireMinTimestamp string, claimTimestamp string\) \(err error\)](<#CheckMinTimestamp>)
 - [func CheckMinVersion\(requireVersion string, claimVersion string\) \(err error\)](<#CheckMinVersion>)
@@ -302,7 +354,7 @@ const (
 ```
 
 <a name="Add"></a>
-## func Add
+## func [Add](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/artifact.go#L53>)
 
 ```go
 func Add(h Handler, c uint)
@@ -311,7 +363,7 @@ func Add(h Handler, c uint)
 Register an artifact handler for a given category
 
 <a name="CheckArrayInclusion"></a>
-## func CheckArrayInclusion
+## func [CheckArrayInclusion](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L94>)
 
 ```go
 func CheckArrayInclusion(require []string, claim []string) (err error)
@@ -320,7 +372,7 @@ func CheckArrayInclusion(require []string, claim []string) (err error)
 Check the inclusion of an array of claimed strings within the required one
 
 <a name="CheckElementInclusion"></a>
-## func CheckElementInclusion
+## func [CheckElementInclusion](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L109>)
 
 ```go
 func CheckElementInclusion(slice []string, element string) bool
@@ -328,8 +380,17 @@ func CheckElementInclusion(slice []string, element string) bool
 
 Check the inclusion of a claimed string within an array of required ones
 
+<a name="CheckHash"></a>
+## func [CheckHash](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L22>)
+
+```go
+func CheckHash(requireHash string, claimHash string) (err error)
+```
+
+Compare claimed file hash to ensure hash requirement is met
+
 <a name="CheckMaxVersion"></a>
-## func CheckMaxVersion
+## func [CheckMaxVersion](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L74>)
 
 ```go
 func CheckMaxVersion(requireVersion string, claimVersion string) (err error)
@@ -338,7 +399,7 @@ func CheckMaxVersion(requireVersion string, claimVersion string) (err error)
 Compare semantic versions to ensure maximum version requirement is met
 
 <a name="CheckMinTimestamp"></a>
-## func CheckMinTimestamp
+## func [CheckMinTimestamp](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L120>)
 
 ```go
 func CheckMinTimestamp(requireMinTimestamp string, claimTimestamp string) (err error)
@@ -347,7 +408,7 @@ func CheckMinTimestamp(requireMinTimestamp string, claimTimestamp string) (err e
 Check the claimed timestamp to ensure the min timestamp requirement is met
 
 <a name="CheckMinVersion"></a>
-## func CheckMinVersion
+## func [CheckMinVersion](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L54>)
 
 ```go
 func CheckMinVersion(requireVersion string, claimVersion string) (err error)
@@ -356,7 +417,7 @@ func CheckMinVersion(requireVersion string, claimVersion string) (err error)
 Compare semantic versions to ensure minimum version requirement is met
 
 <a name="CheckStringInclude"></a>
-## func CheckStringInclude
+## func [CheckStringInclude](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L156>)
 
 ```go
 func CheckStringInclude(require string, claim string) (err error)
@@ -365,7 +426,7 @@ func CheckStringInclude(require string, claim string) (err error)
 Check if string inclusion requirement is met
 
 <a name="CheckStringMatch"></a>
-## func CheckStringMatch
+## func [CheckStringMatch](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L143>)
 
 ```go
 func CheckStringMatch(require string, claim string) (err error)
@@ -374,7 +435,7 @@ func CheckStringMatch(require string, claim string) (err error)
 Check if string matching requirement is met
 
 <a name="CheckStringNotInclude"></a>
-## func CheckStringNotInclude
+## func [CheckStringNotInclude](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/common.go#L169>)
 
 ```go
 func CheckStringNotInclude(require string, claim string) (err error)
@@ -383,7 +444,7 @@ func CheckStringNotInclude(require string, claim string) (err error)
 Check if string non\-inclusion requirement is met
 
 <a name="Handler"></a>
-## type Handler
+## type [Handler](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/artifact.go#L40-L47>)
 
 Define a high\-level interface for artifact handlers.
 
@@ -401,7 +462,7 @@ type Handler interface {
 ```
 
 <a name="GetHandler"></a>
-### func GetHandler
+### func [GetHandler](<https://github.com/usbarmory/boot-transparency/blob/main/artifact/artifact.go#L58>)
 
 ```go
 func GetHandler(c uint) (Handler, error)
