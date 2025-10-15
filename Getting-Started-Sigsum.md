@@ -257,16 +257,16 @@ $ ./cmd/bt-proof-bundle/bt-proof-bundle create \
 --signed-statement=./testdata/statement/signed-statement.json  > ./testdata/sigsum/bt-proof-bundle.json
 ```
 
-The same command can be used to parse a given proof bundle and thus verify its
-consistency. This could be useful to verify the file formatting before
-its publishing.
+The same tool can be used to parse a given proof bundle and thus verify its
+consistency. This allows to verify the formatting of the proof bundle before
+the publishing.
 
 ```
 ./bt-proof-bundle parse --bundle=./testdata/sigsum/bt-proof-bundle.json
 ```
 
-Alongside the proof bundle file, it is expected that the bootloader,
-or any user-space tool using `boot-transparency`, has access to:
+Along with the proof bundle file, the bootloader, or any user-space tool
+using the `boot-transparency` library, should have access to:
 
 * the public keys required to verify the quorum on the artifact signatures
 * the public keys required to verify signatures in the inclusion proof
