@@ -45,7 +45,7 @@ Prior to the signing, the user can check the statement format using
 the `bt-statement` `parse` command:
 
 ```
-$ ./cmd/bt-statement/bt-statement parse --statement=./example/statement.json
+$ ./cmd/bt-statement/bt-statement parse --statement=./testdata/statement/statement.json
 {
 	"description": "Linux bundle",
 	"version": "v1",
@@ -81,16 +81,28 @@ The `bt-statement` `sign` command allows to append a new signature to a
 given statement:
 
 ```
-$ ./cmd/bt-statement/bt-statement sign --statement=./example/statement.json --signed-statement=./example/signed-statement.json --private-key=./example/keys/key-1
-$ ./cmd/bt-statement/bt-statement sign --statement=./example/signed-statement.json --signed-statement=./example/signed-statement.json --private-key=./example/keys/key-2
+$ ./cmd/bt-statement/bt-statement sign \
+--statement=./testdata/statement/statement.json \
+--signed-statement=./testdata/statement/signed-statement.json
+--private-key=./testdata/keys/dist1-key
+
+$ ./cmd/bt-statement/bt-statement sign \
+--statement=./testdate/statement/signed-statement.json \
+--signed-statement=./testdata/statement/signed-statement.json \
+--private-key=./testdata/keys/dist2-key
 ```
 
 The signatures can be verified using:
 
 ```
-$ ./cmd/bt-statement/bt-statement verify --signed-statement=./example/signed-statement.json --public-key=./example/keys/key-1.pub
+$ ./cmd/bt-statement/bt-statement verify \
+--signed-statement=./testdata/statement/signed-statement.json \
+--public-key=./testdata/keys/dist1-key.pub
 signature is valid
-$ ./cmd/bt-statement/bt-statement verify --signed-statement=./example/signed-statement.json --public-key=./example/keys/key-2.pub
+
+$ ./cmd/bt-statement/bt-statement verify \
+--signed-statement=./testdata/statement/signed-statement.json \
+--public-key=./testdata/keys/dist2-key.pub
 signature is valid
 ```
 
@@ -105,7 +117,7 @@ The submit of the signed statement to the transparency log can be performed
 using `sigsum-submit`:
 
 ```
-$ ./sigsum-submit -p ~/.config/sigsum/trust_policy -k ../sigsum-key/submit-key ./boot-transparency/example/signed-statement.json
+$ ./sigsum-submit -p ~/.config/sigsum/trust_policy -k ../sigsum-key/submit-key ./boot-transparency/testdata/statement/signed-statement.json
 ```
 
 This command requires the presence of a submitter key and a trust policy for the
@@ -114,23 +126,6 @@ transparency log.
 For further details on submitter key generation and trust policy configuration,
 refer to [Sigsum - getting started](https://www.sigsum.org/getting-started/)
 documentation.
-
-Create the boot bundle
------------------------
-
-Defining "how" the data should be stored within the boot bundle
-is outside the scope of this document, nevertheless, it is expected
-that such bundle always includes:
-
-* artifacts in their binary format, or more in general, in the format
-  expected from the bootloader for their loading
-  e.g. `vmlinuz-6.14.0-29-generic`, `initrd.img-6.14.0-29-generic`, ...
-
-* signed statement in `JSON` format
-  e.g. `signed-statement.json`
-
-* transparency proof of logging that is returned by the log at submit time
-  e.g. `signed-statement.json.proof`
 
 Proof verification
 ------------------
@@ -147,7 +142,7 @@ This command can be used to ensure that the proof, that will be included in the
 boot bundle, will pass the verification:
 
 ```
-$ ./sigsum-verify -k ../sigsum-key/submit-key.pub -p ~/.config/sigsum/trust_policy ./boot-transparency/example/signed-statement.json.proof < ./boot-transparency/example/signed-statement.json
+$ ./sigsum-verify -k ../sigsum-key/submit-key.pub -p ~/.config/sigsum/trust_policy ./boot-transparency/testdata/statement/signed-statement.json.proof < ./boot-transparency/testdata/statement/signed-statement.json
 
 $ echo $?
 0
@@ -168,7 +163,7 @@ with a given `boot-transparency` policy.
 The tool can be used to verify the policy format via the `parse` command:
 
 ```
-$ ./cmd/bt-policy/bt-policy parse --policy-file=./example/policy.json
+$ ./cmd/bt-policy/bt-policy parse --policy-file=./testdata/policy/policy.json
 [
 	{
 		"artifacts": [
@@ -211,6 +206,71 @@ $ ./cmd/bt-policy/bt-policy parse --policy-file=./example/policy.json
 The check of the matching of the logged statement with the policy can be performed as follow:
 
 ```
-$ ./cmd/bt-policy/bt-policy check --policy-file=./example/policy.json --signed-statement=./example/signed-statement.json
+$ ./cmd/bt-policy/bt-policy check --policy-file=./testdata/policy/policy.json --signed-statement=./testdata/statement/signed-statement.json
 signed statement is matching the policy
 ```
+
+Create the boot bundle
+-----------------------
+
+Defining "how" the data should be stored within the boot bundle
+is outside the scope of this document. Nevertheless, it is expected
+that such bundle always includes:
+
+* artifacts in their binary format, or more in general, in the format
+  expected from the bootloader for their loading
+  e.g. `vmlinuz-6.14.0-29-generic`, `initrd.img-6.14.0-29-generic`, ...
+
+* `boot-transparency` proof bundle file (e.g. `bt-proof-bundle.json`).
+  This file includes everything that is needed by the library to verify
+  both the transparency layer and the matching between the logged
+  claims and the policy requirements. Specifically, it includes:
+
+     - the signed statement which has been submitted to the log
+     - the inclusion proof of logging that has been returned by the log at submit time
+     - the probe data that is required to fetch the inclusion proof for the log.
+       Such probing data is optional and not required to perform the off-line
+       inclusion proof verification. The probe data is required to fetch a fresh
+       inclusion proof directly from the log.
+
+The `boot-transparency` proof bundle can be created using the following command:
+
+```
+$ ./bt-proof-bundle create
+Usage: ./bt-proof-bundle create [-h] [-e transparency-engine] [-i inclusion-proof-file] [-p probe-file] [-s signed-statement-file] [parameters ...]
+ -e, --engine=transparency-engine
+             Transparency engine (i.e. 1: Sigsum or 2: Tessera)
+             (required)
+ -h, --help  Show usage message and exit
+ -i, --inclusion-proof=inclusion-proof-file
+             Inclusion proof file (required)
+ -p, --probe=probe-file
+             Proof probe file, contains data to request the inclusion
+             proof to the log (required)
+ -s, --signed-statement=signed-statement-file
+             Signed statement file (required)
+
+$ ./cmd/bt-proof-bundle/bt-proof-bundle create \
+--engine=1 \
+--inclusion-proof=./testdata/sigsum/signed-statement.json.proof \
+--probe=./testdata/sigsum/probe.json \
+--signed-statement=./testdata/statement/signed-statement.json  > ./testdata/sigsum/bt-proof-bundle.json
+```
+
+The same command can be used to parse a given proof bundle and thus verify its
+consistency. This could be useful to verify the file formatting before
+its publishing.
+
+```
+./bt-proof-bundle parse --bundle=./testdata/sigsum/bt-proof-bundle.json
+```
+
+Alongside the proof bundle file, it is expected that the bootloader,
+or any user-space tool using `boot-transparency`, has access to:
+
+* the public keys required to verify the quorum on the artifact signatures
+* the public keys required to verify signatures in the inclusion proof
+  (i.e. log public key and submitter public key)
+* the witness policy required to verify the quorum on the inclusion proof
+  co-signers. The witness policy includes the trusted public keys to verify
+  co-signatures on the tree head present in the inclusion proof.
