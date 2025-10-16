@@ -1,6 +1,3 @@
-Getting started - Sigsum engine
--------------------------------
-
 This document illustrates the steps to create a boot bundle, and the bootloader
 configuration, assuming that Sigsum is being used as transparency engine.
 
