@@ -187,5 +187,7 @@ To assemble the inclusion proof, when the transparency engine is configured in
    given the tree size passed in step 2. and the leaf index passed as input to the function.
    This function would return `Proof [][]byte`.
 
-> [!NOTE] The leaf index should be saved at the time of leaf submission to the log.
+> [!NOTE]
+>
+> The leaf index should be saved at the time of leaf submission to the log.
 > A similar process is illustrated in `tessera/integration/integration_test.go`
