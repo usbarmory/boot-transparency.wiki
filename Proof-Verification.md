@@ -45,27 +45,27 @@ in the verifier, as this would be needed to autonomously verify consistency proo
 and does not require to pass the entire log tree (i.e. all level-0 leaves)
 in the proof bundle.
 
-**IMPORTANT**
-
-This section illustrates the rational behind having the consistency off-loaded
-to the witnessing network and the resulting design around a proofing mechanism
-that is based only on inclusion verification with witnessing support.
-
-If an additional consistency check is wanted/required on the off-line verifier,
-then two additional conditions should be satisfied:
-
-- on the bootloader side, the last seen checkpoint must be saved.
-- on the submitter side, the proof bundle must be assembled including
-  all the missing leaves to allow full off-line consistency proof
-  on the bootloader.
-
-This latter point is a consequence from the assumption that the bootloader
-does not have network access, and thus, it cannot obtain the missing
-leaf hashes directly from the public log.
-
-A similar approach that overcomes to the off-line limitations is adopted
-in the inclusion verification implementation in
-[armory-drive](https://github.com/usbarmory/armory-drive/wiki/Firmware-Transparency#inclusion-verification).
+> [!IMPORTANT]
+>
+> As said, the design of the proof verification mechanism is simplified
+> by off-loading the consistency check to the witnessing network.
+>
+> Without witnessing support, an additional consistency check would be
+> required to complete the transparency proof. Then, two additional
+> requirements would arise in cases where the entities performing the
+> consistency check are off-line:
+>
+> - on the bootloader side, the last seen checkpoint must be saved.
+> - on the submitter side, the proof bundle must be assembled including
+>   all the missing leaves.
+>
+> This latter point is a consequence from the fact that any off-line
+> bootloader cannot obtain the missing leaf hashes directly from the
+> public log.
+>
+> A similar approach that overcomes to the off-line limitations is adopted
+> in the inclusion verification implementation in
+> [armory-drive](https://github.com/usbarmory/armory-drive/wiki/Firmware-Transparency#inclusion-verification).
 
 Sigsum
 ------
