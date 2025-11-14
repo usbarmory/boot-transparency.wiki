@@ -67,7 +67,8 @@ discoverability into System BOOT-BUNDLE above)
 * independent security researchers
 * log verifiers from other Transparency ecosystems (e.g. CT, golang, etc.)
 
-> [!IMPORTANT] While picturing the claimant model for the bootloader transparency
+> [!IMPORTANT]
+> While picturing the claimant model for the bootloader transparency
 > use-case, it is safe to assume that in the majority of cases the **Claimant** and
 > the **Log** operator could be the same entity.
 >
@@ -203,7 +204,8 @@ The statement is made of the three sections:
     pairs.
   * `tool_chain` contains information on the toolchain used to build the artifact.
 
-> [!IMPORTANT] `build_args` and `toolchain` are presented at the same level of the other
+> [!IMPORTANT]
+> `build_args` and `toolchain` are presented at the same level of the other
 > artifact `claims`, instead of being included as nested sources referenced in the `metadata`.
 > This allows the **Claimant** to select, and expose, a restricted sub-set of building
 > information.
@@ -228,7 +230,8 @@ The statement is made of the three sections:
     Specialized **Verifier**(s) will be aware on how to parse, and use, such information
     as input of their verification logic.
 
-> [!IMPORTANT] Every value associated with a claim key that is
+> [!IMPORTANT]
+> Every value associated with a claim key that is
 > not supported by `boot-transparency` will be ignored.
 
 ### Signatures
@@ -240,7 +243,8 @@ are included in the signed data.
 The **System TARGET-BINARY** Statement corresponds to the Go types
 documented in [boot-transparency/README](https://github.com/usbarmory/boot-transparency/README)
 
-> [!IMPORTANT] The statement `signatures` are not related to the log
+> [!IMPORTANT]
+> The statement `signatures` are not related to the log
 > transparency signatures. These signatures are applied from the entities that
 > release the target binary.
 >
