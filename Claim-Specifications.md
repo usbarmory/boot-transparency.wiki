@@ -203,14 +203,17 @@ The statement is made of the three sections:
     pairs.
   * `tool_chain` contains information on the toolchain used to build the artifact.
 
-> [!IMPORTANT] `build_args` and `toolchain` are exposed aside the other artifact `claims`,
-> instead of being included as nested sources referenced in the `metadata`, to allow the
-> **Claimant** to select, and expose, a restricted sub-set of building information.
+> [!IMPORTANT] `build_args` and `toolchain` are presented at the same level of the other
+> artifact `claims`, instead of being included as nested sources referenced in the `metadata`.
+> This allows the **Claimant** to select, and expose, a restricted sub-set of building
+> information.
 >
-> This eases the **Believer** to access such information during the authorization process.
+> Such a format should ease the **Believer** to access these information during
+> the authorization process.
+>
 > Furthermore, external indexing functions can directly lookup the `toolchain` and the
-> `build_args` key/value pairs in their map-reduce implementations to support verifiable
-> indexing.
+> `build_args` key/value pairs and parse them in their map-reduce implementations to
+> support verifiable indexing.
 
   * `metadata` contains the set of claims that typically used by the **Verifier**
     when performing deeper analysis on the bundle.
