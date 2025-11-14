@@ -10,9 +10,9 @@ a Linux OS:
             "requirements": {
                 "min_version": "v6.14.0-29",
                 "tainted": false,
-                "metadata_include": [
-                    "CONFIG_STACKPROTECTOR_STRONG=y"
-                ]
+                "build_args": {
+                    "CONFIG_STACKPROTECTOR_STRONG": "y"
+                }
             }
         },
         {
@@ -85,7 +85,7 @@ signers to satisfy the required quorum (e.g. 2):
             "_comment": "0x0002 -> Initrd",
             "requirements": {
                 "file_name": "fallback-initrd.img-6.14.0-29-generic",
-                "hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c"
+                "file_hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c"
             }
         }
     ],
