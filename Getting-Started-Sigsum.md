@@ -218,7 +218,7 @@ that such bundle always includes:
   expected from the bootloader for their loading
   e.g. `vmlinuz-6.14.0-29-generic`, `initrd.img-6.14.0-29-generic`, ...
 
-* `boot-transparency` proof bundle file (e.g. `bt-proof-bundle.json`).
+* `boot-transparency` proof bundle file (e.g. `proof-bundle.json`).
   This file includes everything that is needed by the library to verify
   both the transparency layer and the matching between the logged
   claims and the policy requirements. Specifically, it includes:
@@ -251,7 +251,7 @@ $ ./cmd/bt-proof-bundle/bt-proof-bundle create \
 --engine=1 \
 --inclusion-proof=./testdata/sigsum/signed-statement.json.proof \
 --probe=./testdata/sigsum/probe.json \
---signed-statement=./testdata/statement/signed-statement.json  > ./testdata/sigsum/bt-proof-bundle.json
+--signed-statement=./testdata/statement/signed-statement.json  > ./testdata/sigsum/proof-bundle.json
 ```
 
 The same tool can be used to parse a given proof bundle and thus verify its
@@ -259,7 +259,7 @@ consistency. This allows to verify the formatting of the proof bundle before
 the publishing.
 
 ```
-./bt-proof-bundle parse --bundle=./testdata/sigsum/bt-proof-bundle.json
+./bt-proof-bundle parse --bundle=./testdata/sigsum/proof-bundle.json
 ```
 
 Along with the proof bundle file, the bootloader, or any user-space tool
