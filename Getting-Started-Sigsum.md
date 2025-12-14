@@ -24,10 +24,9 @@ The document also illustrates how to:
 
 * verify the transparency proof for the given statement, using a user-space
   tool.
-* check if the submitted statement is matching, or not, a given boot-transparency
-  policy using a user-space tool. Such a tool is useful to replicate the policy
-  check performed by the bootloader (including quorum verification of the statement
-  signatures).
+* validate the submitted statement against a given boot-transparency policy using
+  a user-space tool. Such a tool is useful to replicate the policy validation performed
+  by the bootloader (including quorum verification of the statement signatures).
 
 Sign a statement
 ----------------
@@ -38,8 +37,8 @@ in OpenSSH format - [the-sigsum-key-tool](https://git.glasklar.is/sigsum/core/si
 
 The signing keys can be generated following the Sigsum [getting started](https://www.sigsum.org/getting-started/) documentation.
 
-Prior to the signing, the user can check the statement format using
-the `bt-statement` `parse` command:
+Prior to the signing, the user can validate the correctness of the statement format
+using the `bt-statement` `parse` command:
 
 ```
 $ ./cmd/bt-statement/bt-statement parse --statement=./testdata/statement/statement.json
@@ -104,8 +103,8 @@ signature is valid
 ```
 
 Before proceeding and submitting the statement to the public log, it could be useful to
-check if the signed statement is matching, or not, a given test policy. This check can
-be done as illustrated in [Boot bundle policy verification](#boot-bundle-policy-verification).
+validate the signed statement against a given test policy. This test can be done as
+illustrated in [Boot bundle policy verification](#boot-bundle-policy-verification).
 
 Submit a statement
 ------------------
@@ -200,10 +199,10 @@ $ ./cmd/bt-policy/bt-policy parse --policy-file=./testdata/policy/policy.json
 ]
 ```
 
-The check of the matching of the logged statement with the policy can be performed as follow:
+The validation of the logged statement against the test policy can be performed as follow:
 
 ```
-$ ./cmd/bt-policy/bt-policy check --policy-file=./testdata/policy/policy.json --signed-statement=./testdata/statement/signed-statement.json
+$ ./cmd/bt-policy/bt-policy validate --policy-file=./testdata/policy/policy.json --signed-statement=./testdata/statement/signed-statement.json
 signed statement is matching the policy
 ```
 
