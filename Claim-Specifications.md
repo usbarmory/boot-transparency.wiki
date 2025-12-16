@@ -102,9 +102,9 @@ in JSON format:
         {
             "category": 1,
             "claims": {
-                "file_name": "vmlinuz-6.14.0-29-generic",
-                "file_hash": "8ba6bc3d9ccfe9c17ad7482d6c0160150c7d1da4b4a4f464744ce069291d6174ea9949574002f022e18585df04f57c192431794f36f40659930bd5c0b470eb59",
-                "version": "v6.14.0-29-generic",
+                "file_name": "vmlinuz-6.14.0-36-generic",
+                "file_hash": "4551848b4ab43cb4321c4d6ba98e1d215f950cee21bfd82c8c82ab64e34ec9a6",
+                "version": "v6.14.0-36-generic",
                 "architecture": "x64",
                 "tainted": false,
                 "reproducible": true,
@@ -117,25 +117,25 @@ in JSON format:
                 },
                 "tool_chain": "gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04)",
                 "metadata": {
-                    "source_url": "https://bugs.launchpad.net/ubuntu/+archive/primary/+sourcefiles/linux/6.14.0-29.29/linux_6.14.0.orig.tar.gz",
-                    "source_hash": "a6dd4538509560777f0f144822d490ed1c3736b915010b4de566ab2d2a7d911e",
-                    "build_info": "https://bugs.launchpad.net/~canonical-kernel-team/+archive/ubuntu/ppa2/+build/31066712/+files/linux_6.14.0-29.29_amd64.buildinfo",
+                    "source_url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/linux-signed/6.14.0-36.36/linux-signed_6.14.0-36.36.tar.xz",
+                    "source_hash": "bc6292432a82cdd32fc7765dbb8f1cf60196620c083f5a054bea0cc3e60e969a",
+                    "build_info": "https://launchpad.net/~canonical-signing/+archive/ubuntu/primary-2022v1/+build/31387633/+files/linux-signed_6.14.0-36.36_arm64.buildinfo",
                 }
             }
         },
         {
             "category": 2,
             "claims": {
-                "file_name": "initrd.img-6.14.0-29-generic",
-                "file_hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c",
-                "version": "v6.14.0-29-generic",
+                "file_name": "initrd.img-6.14.0-36-generic",
+                "file_hash": "337630b74e55eae241f460faadf5a2f9a2157d6de2853d4106c35769e4acf538",
+                "version": "v6.14.0-36-generic",
                 "architecture": "x64",
                 "tainted": false,
                 "reproducible": true,
                 "metadata": {
-                    "source_url": "https://bugs.launchpad.net/ubuntu/+archive/primary/+sourcefiles/linux/6.14.0-29.29/linux_6.14.0.orig.tar.gz",
-                    "source_hash": "a6dd4538509560777f0f144822d490ed1c3736b915010b4de566ab2d2a7d911e",
-                    "build_info": "https://bugs.launchpad.net/~canonical-kernel-team/+archive/ubuntu/ppa2/+build/31066712/+files/linux_6.14.0-29.29_amd64.buildinfo"
+                    "source_url": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/linux-signed/6.14.0-36.36/linux-signed_6.14.0-36.36.tar.xz",
+                    "source_hash": "bc6292432a82cdd32fc7765dbb8f1cf60196620c083f5a054bea0cc3e60e969a",
+                    "build_info": "https://launchpad.net/~canonical-signing/+archive/ubuntu/primary-2022v1/+build/31387633/+files/linux-signed_6.14.0-36.36_arm64.buildinfo",
                 }
             }
         }
@@ -188,7 +188,7 @@ The statement is made of the three sections:
 
   In the first artifact of the example above:
 
-  * `file_name` and `file_hash` are the filename and the `SHA-512` hash of the
+  * `file_name` and `file_hash` are the filename and the `SHA-256` hash of the
     kernel that is supposed to be loaded by the bootloader during the booting process.
   * `version` is the kernel version expressed using semantic versioning
   * `architecture` is the binary architecture identifier using the vocabulary defined by the

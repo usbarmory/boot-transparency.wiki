@@ -56,7 +56,7 @@ the bootloader is illustrated in section
 [boot-transparency API](https://github.com/usbarmory/boot-transparency/wiki/API).
 
 Interaction with the Transparency infrastructure
-================================================
+------------------------------------------------
 
 By enabling transparency within the bootloader, kernel or OS developers can
 submit (i.e. append in the public log) claims about the artifacts they are

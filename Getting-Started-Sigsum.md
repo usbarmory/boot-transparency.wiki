@@ -43,29 +43,28 @@ using the `bt-statement` `parse` command:
 ```
 $ ./cmd/bt-statement/bt-statement parse --statement=./testdata/statement/statement.json
 {
-	"description": "Linux bundle",
-	"version": "v1",
+	"header": {
+		"description": "Linux bundle",
+		"revision": "v1"
+	},
 	"artifacts": [
 		{
 			"category": 1,
 			"claims": {
-				"file_name": "vmlinuz-6.14.0-29-generic",
-				"hash": "8ba6bc3d9ccfe9c17ad7482d6c0160150c7d1da4b4a4f464744ce069291d6174ea9949574002f022e18585df04f57c192431794f36f40659930bd5c0b470eb59",
-				"version": "v6.14.0-29-generic",
-				"architecture": "x64",
+				"file_name": "vmlinuz-6.14.0-36-generic",
+				"file_hash": "4551848b4ab43cb4321c4d6ba98e1d215f950cee21bfd82c8c82ab64e34ec9a6",
+				"version": "v6.14.0-36-generic",
 				"tainted": false,
-				"license": [
-					"GPL-2"
-				],
-				"metadata": "CONFIG_STACKPROTECTOR_STRONG=y"
+				"build_args": {
+					"CONFIG_STACKPROTECTOR_STRONG": "y"
+				}
 			}
 		},
 		{
 			"category": 2,
 			"claims": {
-				"file_name": "initrd.img-6.14.0-29-generic",
-				"hash": "9f5db8bc106c426a6654aa53ada75db307adb6dcb59291aa0a874898bc197b3dad8d2ebef985936bba94e9ae34b52a79e8f9045346cde2326baf4feba73ab66c",
-				"architecture": "x64",
+				"file_name": "initrd.img-6.14.0-36-generic",
+				"file_hash": "337630b74e55eae241f460faadf5a2f9a2157d6de2853d4106c35769e4acf538",
 				"tainted": false
 			}
 		}
@@ -79,11 +78,11 @@ given statement:
 ```
 $ ./cmd/bt-statement/bt-statement sign \
 --statement=./testdata/statement/statement.json \
---signed-statement=./testdata/statement/signed-statement.json
+--signed-statement=./testdata/statement/signed-statement.json \
 --private-key=./testdata/keys/dist1-key
 
 $ ./cmd/bt-statement/bt-statement sign \
---statement=./testdate/statement/signed-statement.json \
+--statement=./testdata/statement/signed-statement.json \
 --signed-statement=./testdata/statement/signed-statement.json \
 --private-key=./testdata/keys/dist2-key
 ```
@@ -168,16 +167,14 @@ $ ./cmd/bt-policy/bt-policy parse --policy-file=./testdata/policy/policy.json
 				"requirements": {
 					"min_version": "v6.14.0-29",
 					"tainted": false,
-					"architecture": "x64",
-					"license": [
-						"GPL"
-					]
+					"build_args": {
+						"CONFIG_STACKPROTECTOR_STRONG": "y"
+					}
 				}
 			},
 			{
 				"category": 2,
 				"requirements": {
-					"architecture": "x64",
 					"tainted": false
 				}
 			}
@@ -185,11 +182,11 @@ $ ./cmd/bt-policy/bt-policy parse --policy-file=./testdata/policy/policy.json
 		"signatures": {
 			"signers": [
 				{
-					"name": "signatory I",
+					"name": "dist signatory I",
 					"pub_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP5rbNcIOcwqBHzLOhJEfdKFHa+pIs10idfTm8c+HDnK"
 				},
 				{
-					"name": "signatory II",
+					"name": "dist signatory II",
 					"pub_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL0zV5fSWzzXa4R7Kpk6RAXkvWsJGpvkQ+9/xxpHC49J"
 				}
 			],
@@ -253,12 +250,36 @@ $ ./cmd/bt-proof-bundle/bt-proof-bundle create \
 --signed-statement=./testdata/statement/signed-statement.json  > ./testdata/sigsum/proof-bundle.json
 ```
 
-The same tool can be used to parse a given proof bundle and thus verify its
-consistency. This allows to verify the formatting of the proof bundle before
+The `probe_file` does contain probing data that could be used by verifiers
+having network access to to request a "fresh" inclusion proof to the remote
+log, instead of using the one included in the proof bundle.
+
+The following example illustrates the data contained in a `probe_file`:
+
+```
+{
+	"origin": "https://test.sigsum.org/barreleye",
+	"leaf_signature": ""b380a0b0df0ae1710c1a51a708d7f45c0df840047a91c820dac04fe3f2c03b40b10b3f0cbcb189de410f83ad735ccf0d8146fe0b9c1408eda2b421d1daea8101",
+	"log_public_key_hash": "4e89cc51651f0d95f3c6127c15e1a42e3ddf7046c5b17b752689c402e773bb4d",
+	"submit_public_key_hash": "302928c2e0e01da52e3b161c54906de9b55ce250f0f47e80e022d04036e2765c"
+}
+```
+
+This information should be available to the submitter upon a successfully
+submission to the transparency log:
+
+* `origin` identifies the remote log and should match the value configured
+  in the `trust_policy` file passed as argument to `sigsum-submit`.
+* `submit_public_key_hash` and `leaf_signature` are respectively the first
+  and the second value in the `leaf` line of the `.proof` file.
+* `log_public_key_hash` is the value in the `log` line in the `.proof` file.
+
+The `bt-proof-bundle` tool can be used to parse a given proof bundle and thus
+verify its consistency. This allows to verify the formatting of the proof bundle before
 the publishing.
 
 ```
-./bt-proof-bundle parse --bundle=./testdata/sigsum/proof-bundle.json
+./cmd/bt-proof-bundle/bt-proof-bundle parse -e 1 --bundle=./testdata/sigsum/proof-bundle.json
 ```
 
 Along with the proof bundle file, the bootloader, or any user-space tool
