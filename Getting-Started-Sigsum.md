@@ -51,9 +51,9 @@ $ ./cmd/bt-statement/bt-statement parse --statement=./testdata/statement/stateme
 		{
 			"category": 1,
 			"claims": {
-				"file_name": "vmlinuz-6.14.0-36-generic",
-				"file_hash": "4551848b4ab43cb4321c4d6ba98e1d215f950cee21bfd82c8c82ab64e34ec9a6",
-				"version": "v6.14.0-36-generic",
+				"file_name": "test-vmlinuz-6.14.0-29-generic",
+				"file_hash": "5e6d8e01d75e3e0396d672b0e8c3e31f78532eef9fa2a3f464299ee7cc44a12e",
+				"version": "v6.14.0-29-generic",
 				"tainted": false,
 				"build_args": {
 					"CONFIG_STACKPROTECTOR_STRONG": "y"
@@ -63,8 +63,9 @@ $ ./cmd/bt-statement/bt-statement parse --statement=./testdata/statement/stateme
 		{
 			"category": 2,
 			"claims": {
-				"file_name": "initrd.img-6.14.0-36-generic",
-				"file_hash": "337630b74e55eae241f460faadf5a2f9a2157d6de2853d4106c35769e4acf538",
+				"file_name": "test-initrd.img-6.14.0-29-generic",
+				"file_hash": "b868d20383e979c588e7b16d24b9d3fcb9c1213c89135e6c656edf94cbf31542",
+				"version": "v6.14.0-29-generic",
 				"tainted": false
 			}
 		}
@@ -199,9 +200,28 @@ $ ./cmd/bt-policy/bt-policy parse --policy-file=./testdata/policy/policy.json
 The validation of the logged statement against the test policy can be performed as follow:
 
 ```
-$ ./cmd/bt-policy/bt-policy validate --policy-file=./testdata/policy/policy.json --signed-statement=./testdata/statement/signed-statement.json
+$ ./cmd/bt-policy/bt-policy validate
+Usage: ./cmd/bt-policy/bt-policy validate [-h] [-b boot artifact files] [-p policy file] [-s signed statement file] [parameters ...]
+ -b, --boot-entry-files=boot artifact files
+             Boot artifacts files passed as a comma separated list of
+             category:path items (required)
+ -h, --help  Show usage message and exit
+ -p, --policy-file=policy file
+             Boot-transparency policy file (required)
+ -s, --signed-statement=signed statement file
+             Signed statement file (required)
+
+/cmd/bt-policy/bt-policy validate --boot-entry-files=1:./testdata/boot_entry/test-vmlinuz-6.14.0-29-generic,2:./testdata/boot_entry/test-initrd.img-6.14.0-29-generic --policy-file=./testdata/policy/policy.json --signed-statement=./testdata/statement/signed-statement.json
 signed statement is matching the policy
 ```
+
+> [!IMPORTANT]
+> The list of artifacts that are included in the `boot-entry` needs to be passed as argument
+> to the validation command.
+>
+> During the policy validation, `boot-transparency` must verify that the all the claimed artifacts
+> present in the statement are effectively corresponding to the ones included in the `boot-entry`
+> (i.e. for each artifact, the `file_hash` claim is compared with the computed file checksum).
 
 Create the boot bundle
 -----------------------
